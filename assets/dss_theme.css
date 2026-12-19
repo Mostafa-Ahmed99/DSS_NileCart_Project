@@ -2687,3 +2687,48 @@ body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-
 body:has(.dss-s3-flag) [data-testid="column"]:has(.dss-s3-panel) > [data-testid="stVerticalBlockBorderWrapper"] > div {
     height: 100% !important;
 }
+
+/* ---------- Streamlit Cloud bar clearance (<=1674px) ----------------------
+   On Community Cloud the page is wrapped in an iframe and Streamlit draws its
+   own bar in the parent page: a 46px strip pinned to the bottom-right corner,
+   137px wide by default and 212px wide while it is hovered. Our footer row sits
+   in the bottom 56px of the viewport, so from about 1524px down the bar lands on
+   top of the right-hand button and swallows its clicks; at 1366 it covers
+   Continue completely.
+   Below 1674px the whole footer row, both buttons together, is lifted 54px, so
+   the buttons end 8px above the bar in either state and keep the same y as each
+   other. The gradient band behind the row is lengthened and its solid part moved
+   up to match, so the background still reaches the bottom edge with no gap and
+   no colour strip under the buttons. Above 1674px nothing changes: at 1920 the
+   bar clears the buttons on its own and the footer stays where it was.
+   Measured: buttons end at 54px above the viewport bottom, bar top at 46px. */
+@media (max-width: 1674px) {
+    body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])),
+    body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])),
+    [data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) {
+        bottom: 54px !important;
+    }
+    body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"]))::before,
+    body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"]))::before,
+    [data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"]))::before {
+        height: 150px !important;
+        background: linear-gradient(180deg, transparent 0%, var(--bg-main) 33%) !important;
+    }
+    body:has(.dss-s2-flag) [data-testid="stAppViewBlockContainer"] {
+        padding-bottom: 246px !important;
+    }
+    .dss-wave {
+        bottom: 110px !important;
+    }
+}
+
+/* ---------- footer row: both buttons on one line -------------------------
+   Step 4's right column carries one extra 16px spacer above its button, so with
+   the row's align-items:center the Back button sat 16px higher than Run Analysis
+   (533 vs 549 at 1366, 1024 vs 1040 at 1920). Aligning the columns to the row's
+   bottom puts both buttons on the same y at every width and every step. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])),
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) {
+    align-items: flex-end !important;
+}
