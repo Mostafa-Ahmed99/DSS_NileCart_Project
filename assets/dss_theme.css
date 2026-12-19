@@ -1,0 +1,2689 @@
+/* ==========================================================================
+   DSS - Decision Support System : visual shell
+   Single stylesheet, injected once at the top of app.py.
+
+   The first block is the palette the user supplied, verbatim. The second
+   block is the light palette, overriding the same names. Every rule below
+   them references the variables, so no rule needs to know which mode is on.
+   Written for Streamlit 1.38.0: no `.st-key-<key>` classes exist in that
+   version, so scoping uses stable data-testid attributes plus `:has()`
+   against explicit marker spans.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Background */
+    --bg-main: #050E1B;
+    --bg-secondary: #071827;
+
+    /* Surfaces */
+    --card-bg: #0C1A29;
+    --card-elevated: #122338;
+    --input-bg: #111D2E;
+
+    /* Accent */
+    --primary: #00D6C8;
+    --primary-hover: #00BFAF;
+    --cyan: #22C7D9;
+    --purple: #8B5CF6;
+    --purple-light: #A78BFA;
+
+    /* Text */
+    --text-primary: #F4F7FB;
+    --text-secondary: #AAB8C9;
+    --text-muted: #71849A;
+
+    /* Borders */
+    --border: #29445C;
+    --input-border: #354D65;
+    --divider: #263D55;
+
+    --text-disabled: #526477;
+    --active-border: #00D6C8;
+
+    /* derived roles (still variables, so no rule carries a raw colour) */
+    --on-primary: #04201D;
+    --primary-soft: rgba(0, 214, 200, 0.12);
+    --ring: rgba(0, 214, 200, 0.22);
+    --danger: #F78D8D;
+    --warning: #E8B96A;
+    --glow: rgba(0, 214, 200, 0.10);
+    --glow-strong: rgba(0, 214, 200, 0.16);
+    /* the broad bloom that sits behind the illustration column, as in the user's reference */
+    --glow-left: rgba(0, 214, 200, 0.115);
+    --glow-right: rgba(0, 214, 200, 0.09);
+    --card-surface: var(--card-bg);
+    --shadow: 0 18px 45px rgba(2, 8, 18, 0.45);
+    --grid-filter: none;
+    /* Benefit chip + icon tile: the palette purple, with an ink that stays readable on it */
+    --purple-soft: rgba(139, 92, 246, 0.16);
+    --chip-benefit-ink: #FFFFFF;
+    --radius: 18px;
+    --radius-sm: 10px;
+}
+
+/* light palette: same names, derived from the same teals */
+body:has(.dss-theme-flag.dss-light) {
+    --bg-main: #F4F9FC;
+    --bg-secondary: #E9F1F7;
+    --card-bg: #FFFFFF;
+    --card-elevated: #F6FAFD;
+    --input-bg: #FFFFFF;
+    --primary: #0E9C90;
+    --primary-hover: #0B8378;
+    --cyan: #1596A6;
+    --purple: #6D3FE0;
+    --purple-light: #8B5CF6;
+    --text-primary: #0B1A29;
+    --text-secondary: #3E5468;
+    --text-muted: #5F7689;
+    --text-disabled: #9AAAB8;
+    --border: #D3E0EA;
+    --input-border: #C3D4E0;
+    --divider: #DCE6EE;
+    --on-primary: #FFFFFF;
+    --active-border: var(--primary);
+    --danger: #B42318;
+    --warning: #8A5A00;
+    --primary-soft: rgba(14, 156, 144, 0.10);
+    --ring: rgba(14, 156, 144, 0.22);
+    --glow: rgba(14, 156, 144, 0.08);
+    --glow-strong: rgba(14, 156, 144, 0.14);
+    --glow-left: rgba(14, 156, 144, 0.09);
+    --glow-right: rgba(14, 156, 144, 0.07);
+    --shadow: 0 14px 34px rgba(11, 26, 41, 0.10);
+    --grid-filter: invert(1) hue-rotate(180deg) saturate(0.85) brightness(1.02);
+    --purple-soft: rgba(109, 63, 224, 0.14);
+    --chip-benefit-ink: #FFFFFF;
+}
+
+/* ---------- page canvas ---------------------------------------------- */
+html, body, .stApp, [data-testid="stAppViewContainer"] {
+    background-color: var(--bg-main) !important;
+    color: var(--text-primary) !important;
+}
+
+/* one type stack for the whole app: Poppins, Outfit, then the system sans */
+html, body, .stApp, .stApp *:not(code):not(pre):not(kbd):not(svg) {
+    font-family: 'Poppins', 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+.stApp, [data-testid="stAppViewContainer"] {
+    /* the reference has one broad teal bloom behind the illustration column and a
+       softer one on the right, with the top and bottom edges left dark. */
+    background-image:
+        radial-gradient(320px 300px at 5% 48%, var(--glow-left), transparent 70%),
+        radial-gradient(620px 520px at 100% 44%, var(--glow-right), transparent 72%),
+        linear-gradient(180deg, var(--bg-main) 0%, var(--bg-secondary) 52%, var(--bg-main) 100%) !important;
+    background-attachment: fixed !important;
+}
+
+.stApp::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(var(--divider) 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+    opacity: 0.45;
+}
+
+/* hide Streamlit chrome so the custom header is the only top bar */
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+footer { display: none !important; }
+
+[data-testid="stAppViewBlockContainer"] {
+    padding: 78px 1.5rem 120px 1.5rem !important;
+    max-width: 1298px !important;
+}
+[data-testid="stMainBlockContainer"] { padding-top: 0 !important; }
+
+/* ---------- header bar ------------------------------------------------ */
+[data-testid="stHorizontalBlock"]:has(.dss-header-flag) {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    min-height: 77px !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+    background: var(--bg-secondary) !important;
+    border-bottom: 1px solid var(--border) !important;
+    padding: 0.55rem 2.2rem !important;
+    margin: 0 !important;
+    box-shadow: var(--shadow);
+    z-index: 1000 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-header-flag) > [data-testid="column"] {
+    margin: 0 !important;
+    align-self: center !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-header-flag) [data-testid="stVerticalBlockBorderWrapper"] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-header-flag) [data-testid="stButton"] { margin: 0 !important; }
+
+.dss-brand { display: flex; align-items: center; gap: 0.85rem; }
+.dss-brand svg { display: block; flex: 0 0 auto; }
+.dss-brand-name {
+    font-size: 1.72rem; font-weight: 700; letter-spacing: 0.02em;
+    color: var(--text-primary); line-height: 1.1;
+}
+.dss-brand-divider {
+    width: 1px; height: 26px; background: var(--border);
+    margin: 0 0.35rem; flex: 0 0 auto;
+}
+.dss-brand-sub {
+    font-size: 0.98rem; font-weight: 400; color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* theme toggle: one outlined pill, icon of the current theme + its name */
+[data-testid="column"]:has(.dss-toggle-flag) {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    width: fit-content !important;
+    min-width: 118px;
+    flex: 0 0 auto !important;
+    align-items: flex-end !important;
+}
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] {
+    margin: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+}
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button {
+    height: 34px !important;
+    min-height: 34px !important;
+    width: auto !important;
+    padding: 0 15px !important;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--border) !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button p {
+    color: inherit !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+}
+/* the icon follows the theme that is currently on */
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button::before {
+    content: "";
+    width: 16px; height: 16px; flex: 0 0 16px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: 16px 16px;
+    mask-repeat: no-repeat; mask-position: center; mask-size: 16px 16px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' /%3E%3C/svg%3E");
+}
+body:has(.dss-theme-flag.dss-light) [data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' /%3E%3C/svg%3E");
+}
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button:hover,
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button:focus,
+[data-testid="column"]:has(.dss-toggle-flag) [data-testid="stButton"] button:focus-visible {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    background: transparent !important;
+    box-shadow: 0 0 0 3px var(--ring), 0 0 18px var(--ring) !important;
+}
+
+/* round info button */
+[data-testid="column"]:has(.dss-info-flag) [data-testid="stButton"] button {
+    width: 38px !important; height: 38px !important; min-height: 38px !important;
+    padding: 0 !important; border-radius: 50% !important;
+    background: transparent !important;
+    border: 1.5px solid var(--border) !important;
+    color: var(--text-secondary) !important;
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-style: italic; font-weight: 600; font-size: 1rem !important;
+    line-height: 1 !important; box-shadow: none !important;
+}
+[data-testid="column"]:has(.dss-info-flag) [data-testid="stButton"] button:hover {
+    border-color: var(--primary) !important; color: var(--primary) !important;
+    background: var(--primary-soft) !important;
+}
+[data-testid="column"]:has(.dss-info-flag) [data-testid="stButton"] button p {
+    font-family: Georgia, 'Times New Roman', serif !important; font-style: italic;
+}
+
+/* ---------- stepper (real buttons) ------------------------------------ */
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) {
+    position: relative !important;
+    align-items: flex-start !important;
+    gap: 0.2rem !important;
+    /* pulls the stepper up under the fixed header to the same height as the reference */
+    margin: -23px auto 1rem auto !important;
+    width: 100% !important;
+    max-width: 1080px;
+    padding: 0.2rem 0 0.1rem 0 !important;
+}
+
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"] {
+    position: relative;
+    z-index: 1;
+    margin: 0 !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+/* connector from this circle to the next one */
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"]:nth-child(-n+4)::after {
+    content: "";
+    position: absolute;
+    top: 21px;
+    left: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--divider);
+    z-index: -1;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"] > div,
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"] [data-testid="stButton"] {
+    position: relative;
+    z-index: 2;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stVerticalBlockBorderWrapper"] {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    padding: 0 !important; margin: 0 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] {
+    margin: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button {
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-size: 0.98rem !important;
+    font-weight: 600 !important;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-secondary) !important;
+    box-shadow: 0 0 0 5px var(--bg-main) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button p {
+    color: inherit !important; font-weight: 600 !important; font-size: 0.98rem !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button:hover {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    background: var(--primary-soft) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: var(--on-primary) !important;
+    box-shadow: 0 0 0 5px var(--bg-main), 0 0 22px 2px var(--ring) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button[data-testid="stBaseButton-primary"] p {
+    color: var(--on-primary) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button[data-testid="stBaseButton-primary"]:hover {
+    background: var(--primary-hover) !important;
+    border-color: var(--primary-hover) !important;
+}
+
+
+/* the reference puts an icon inside each circle; the number lives in the label */
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button p { display: none !important; }
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button::before {
+    content: "";
+    display: block;
+    width: 22px; height: 22px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: 22px 22px;
+    mask-repeat: no-repeat; mask-position: center; mask-size: 22px 22px;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"]:nth-child(1) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' /%3E %3Cpath d='M14 2v4a2 2 0 0 0 2 2h4' /%3E %3Cpath d='M10 9H8' /%3E %3Cpath d='M16 13H8' /%3E %3Cpath d='M16 17H8' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' /%3E %3Cpath d='M14 2v4a2 2 0 0 0 2 2h4' /%3E %3Cpath d='M10 9H8' /%3E %3Cpath d='M16 13H8' /%3E %3Cpath d='M16 17H8' /%3E%3C/svg%3E");
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"]:nth-child(2) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z' /%3E %3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65' /%3E %3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z' /%3E %3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65' /%3E %3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65' /%3E%3C/svg%3E");
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"]:nth-child(3) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='21' x2='14' y1='4' y2='4' /%3E %3Cline x1='10' x2='3' y1='4' y2='4' /%3E %3Cline x1='21' x2='12' y1='12' y2='12' /%3E %3Cline x1='8' x2='3' y1='12' y2='12' /%3E %3Cline x1='21' x2='16' y1='20' y2='20' /%3E %3Cline x1='12' x2='3' y1='20' y2='20' /%3E %3Cline x1='14' x2='14' y1='2' y2='6' /%3E %3Cline x1='8' x2='8' y1='10' y2='14' /%3E %3Cline x1='16' x2='16' y1='18' y2='22' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='21' x2='14' y1='4' y2='4' /%3E %3Cline x1='10' x2='3' y1='4' y2='4' /%3E %3Cline x1='21' x2='12' y1='12' y2='12' /%3E %3Cline x1='8' x2='3' y1='12' y2='12' /%3E %3Cline x1='21' x2='16' y1='20' y2='20' /%3E %3Cline x1='12' x2='3' y1='20' y2='20' /%3E %3Cline x1='14' x2='14' y1='2' y2='6' /%3E %3Cline x1='8' x2='8' y1='10' y2='14' /%3E %3Cline x1='16' x2='16' y1='18' y2='22' /%3E%3C/svg%3E");
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"]:nth-child(4) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='20' x='4' y='2' rx='2' /%3E %3Cline x1='8' x2='16' y1='6' y2='6' /%3E %3Cline x1='16' x2='16' y1='14' y2='18' /%3E %3Cpath d='M16 10h.01' /%3E %3Cpath d='M12 10h.01' /%3E %3Cpath d='M8 10h.01' /%3E %3Cpath d='M12 14h.01' /%3E %3Cpath d='M8 14h.01' /%3E %3Cpath d='M12 18h.01' /%3E %3Cpath d='M8 18h.01' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='20' x='4' y='2' rx='2' /%3E %3Cline x1='8' x2='16' y1='6' y2='6' /%3E %3Cline x1='16' x2='16' y1='14' y2='18' /%3E %3Cpath d='M16 10h.01' /%3E %3Cpath d='M12 10h.01' /%3E %3Cpath d='M8 10h.01' /%3E %3Cpath d='M12 14h.01' /%3E %3Cpath d='M8 14h.01' /%3E %3Cpath d='M12 18h.01' /%3E %3Cpath d='M8 18h.01' /%3E%3C/svg%3E");
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) > [data-testid="column"]:nth-child(5) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526' /%3E %3Ccircle cx='12' cy='8' r='6' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526' /%3E %3Ccircle cx='12' cy='8' r='6' /%3E%3C/svg%3E");
+}
+.dss-step-label {
+    margin-top: 0;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+    white-space: nowrap;
+}
+.dss-step-label.is-active { color: var(--primary); font-weight: 600; }
+.dss-step-label.is-done { color: var(--text-secondary); }
+
+/* ---------- cards ------------------------------------------------------
+   Only containers holding the .dss-card-flag marker become cards. The marker
+   is the first element of the container, so the direct-child chain matches
+   that wrapper and not its ancestors.                                     */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-card-flag) {
+    background: linear-gradient(180deg, var(--card-bg) 0%, var(--card-elevated) 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow) !important;
+    padding: 1.05rem 1.5rem 1.1rem 1.5rem !important;
+    margin: 0 auto 1.15rem auto !important;
+    width: 100% !important;
+    max-width: 1080px !important;
+}
+
+/* step footer row (Back / Continue) */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="column"] > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-footer-flag) {
+    margin-top: 0.6rem !important;
+    border-top: 1px solid var(--divider);
+    padding-top: 0.7rem;
+    width: 100% !important;
+    max-width: 1080px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+/* ---------- typography ------------------------------------------------ */
+h1, h2, h3, h4, h5, h6 { color: var(--text-primary) !important; font-weight: 600 !important; letter-spacing: 0.01em; }
+[data-testid="stHeading"] h2 { font-size: 1.42rem !important; padding-bottom: 0.15rem; }
+[data-testid="stHeading"] h3 { font-size: 1.08rem !important; color: var(--text-secondary) !important; font-weight: 500 !important; }
+[data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li, label, span { color: var(--text-primary); }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--text-muted) !important; }
+[data-testid="stWidgetLabel"] p {
+    color: var(--text-secondary) !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    margin-bottom: 0.25rem !important;
+}
+hr, [data-testid="stDivider"] { border-color: var(--divider) !important; }
+
+[data-testid="stHeading"] h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px; height: 0.95em;
+    background: var(--primary);
+    border-radius: 3px;
+    margin-right: 0.6rem;
+    vertical-align: -0.09em;
+}
+
+/* ---------- step 1: hero + form card ---------------------------------- */
+[data-testid="column"]:has(.dss-hero-flag) {
+    align-items: center !important;
+    text-align: center !important;
+}
+[data-testid="column"]:has(.dss-hero-flag) [data-testid="stImage"] {
+    display: flex; justify-content: center;
+    /* the PNG is cut wide so the artwork's own halo is not clipped; it is allowed to
+       bleed past the column instead of shrinking the artwork */
+    width: 431px !important;
+    min-width: 431px !important;
+    flex: 0 0 431px !important;
+    margin-left: calc(50% - 215.5px) !important;
+}
+[data-testid="column"]:has(.dss-hero-flag) [data-testid="stImage"] img {
+    width: 431px !important;
+    max-width: none !important;
+    height: auto;
+    display: block;
+    /* the crop carries 21px of halo above the pin and 26px below the base ring;
+       these margins put the drawn artwork on the reference's exact baseline */
+    margin-top: 0;
+    margin-bottom: -26px;
+}
+/* light mode: the artwork is a glowing 3D render and carries its own dark
+   backdrop (the render's painted stage, with a soft ragged edge), so it keeps a
+   dark stage of its own in light mode too. A light stage was tried and rejected:
+   the artwork's own dark backdrop showed through as a torn silhouette on white. */
+body:has(.dss-theme-flag.dss-light) [data-testid="column"]:has(.dss-hero-flag) [data-testid="stImage"] {
+    border-radius: 22px;
+    padding: 8px 4px 4px 4px;
+    background: radial-gradient(115% 95% at 50% 42%, #0B2634 0%, #071B27 55%, #05121C 100%);
+    box-shadow: 0 14px 30px rgba(11, 26, 41, 0.14);
+}
+body:has(.dss-theme-flag.dss-light) [data-testid="column"]:has(.dss-hero-flag) [data-testid="stImage"] img {
+    width: 423px !important;
+    /* in light mode the artwork sits on its own dark stage, so the caption keeps its
+       distance instead of sliding over the stage's rounded bottom edge */
+    margin-bottom: 0;
+}
+.dss-hero svg.dss-illustration { max-width: 100%; height: auto; display: block; }
+.dss-hero-title {
+    text-align: center;
+    font-size: 1.37rem; font-weight: 600; color: var(--text-primary);
+    margin-top: 9px; line-height: 1.25;
+}
+.dss-hero-sub {
+    text-align: center;
+    color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;
+    max-width: 300px; margin: 0.45rem auto 0 auto;
+}
+.dss-accent-text { color: var(--primary); }
+
+.dss-card-head { display: flex; gap: 0.95rem; align-items: flex-start; }
+.dss-card-icon {
+    width: 52px; height: 52px; flex: 0 0 auto;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    color: var(--primary);
+}
+.dss-card-title {
+    font-size: 1.5rem !important; font-weight: 600 !important;
+    color: var(--text-primary) !important; margin: 0 0 0.4rem 0 !important;
+    line-height: 1.2;
+}
+.dss-card-sub {
+    color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5; margin: 0;
+}
+.dss-rule { border: 0; border-top: 1px solid var(--divider); margin: 0.75rem 0 0.8rem 0; }
+.dss-field-label {
+    display: flex; align-items: center; gap: 0.5rem;
+    color: var(--text-primary); font-weight: 600; font-size: 0.95rem;
+    margin: 0 0 0.3rem 0;
+}
+.dss-field-label svg { color: var(--primary); flex: 0 0 auto; }
+
+/* criterion name above each weight column: same height in every column so the
+   number inputs and the type selects line up across the row */
+.dss-crit-name {
+    min-height: 2.9em;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+
+/* ---------- empty state (step 5) -------------------------------------- */
+.dss-empty { text-align: center; padding: 2.4rem 1rem 1.8rem 1rem; }
+.dss-empty-icon {
+    width: 58px; height: 58px; margin: 0 auto 0.95rem auto;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--primary-soft); border: 1px solid var(--border); color: var(--primary);
+}
+.dss-empty-title { font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.45rem; }
+.dss-empty-body { color: var(--text-muted); max-width: 540px; margin: 0 auto; line-height: 1.65; font-size: 0.95rem; }
+
+/* ---------- fields ---------------------------------------------------- */
+[data-testid="stTextInputRootElement"],
+[data-testid="stTextAreaRootElement"],
+[data-testid="stNumberInputContainer"] > div:first-child,
+[data-baseweb="select"] > div {
+    background: var(--input-bg) !important;
+    border: 1px solid var(--input-border) !important;
+    border-radius: var(--radius-sm) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-testid="stTextInputRootElement"]:focus-within,
+[data-testid="stTextAreaRootElement"]:focus-within,
+[data-testid="stNumberInputContainer"]:focus-within > div:first-child,
+[data-baseweb="select"] > div:focus-within {
+    border-color: var(--active-border) !important;
+    box-shadow: 0 0 0 3px var(--ring) !important;
+}
+[data-testid="stTextInputRootElement"] *,
+[data-testid="stTextAreaRootElement"] *,
+[data-testid="stNumberInputContainer"] *,
+[data-baseweb="select"] * { background-color: transparent !important; }
+[data-baseweb="select"] * { color: var(--text-primary) !important; }
+
+[data-testid="stTextInputRootElement"] input,
+[data-testid="stTextAreaRootElement"] textarea,
+[data-testid="stNumberInputField"] {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    font-family: inherit !important;
+    font-size: 0.95rem !important;
+}
+[data-testid="stTextInputRootElement"] input::placeholder,
+[data-testid="stTextAreaRootElement"] textarea::placeholder { color: var(--text-disabled) !important; }
+[data-testid="stTextAreaRootElement"] textarea { resize: vertical !important; }
+[data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--input-border) !important;
+    color: var(--text-secondary) !important;
+}
+[data-testid="stNumberInputStepDown"]:hover, [data-testid="stNumberInputStepUp"]:hover {
+    color: var(--primary) !important; border-color: var(--primary) !important;
+}
+
+/* dropdown popover */
+[data-baseweb="popover"] div[data-baseweb="menu"],
+ul[data-testid="stSelectboxVirtualDropdown"] {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: var(--shadow) !important;
+}
+[data-baseweb="popover"] li, ul[data-testid="stSelectboxVirtualDropdown"] li {
+    color: var(--text-primary) !important; font-family: inherit !important;
+}
+[data-baseweb="popover"] li:hover, ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
+    background: var(--primary-soft) !important; color: var(--text-primary) !important;
+}
+[data-baseweb="popover"] li[aria-selected="true"], ul[data-testid="stSelectboxVirtualDropdown"] li[aria-selected="true"] {
+    background: var(--primary-soft) !important; color: var(--primary) !important;
+}
+[data-testid="stSelectbox"] svg { color: var(--text-muted) !important; fill: var(--text-muted) !important; }
+
+/* ---------- buttons --------------------------------------------------- */
+[data-testid="stButton"] button,
+[data-testid="stDownloadButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    border-radius: var(--radius-sm) !important;
+    font-family: inherit !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    min-height: 2.6rem !important;
+    padding: 0.35rem 1.15rem !important;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+[data-testid="stButton"] button[kind="secondary"],
+[data-testid="stBaseButton-secondary"] {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+}
+[data-testid="stBaseButton-secondary"]:hover {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    background: var(--primary-soft) !important;
+}
+[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--cyan) 100%) !important;
+    color: var(--on-primary) !important;
+    border: 1px solid transparent !important;
+    box-shadow: 0 10px 24px var(--ring) !important;
+}
+[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%) !important;
+    box-shadow: 0 12px 28px var(--ring) !important;
+    transform: translateY(-1px);
+}
+[data-testid="stBaseButton-primary"] p { color: var(--on-primary) !important; }
+[data-testid="stButton"] button:focus:not(:active) {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px var(--ring) !important;
+}
+
+/* ---------- radio as segmented pills ---------------------------------- */
+[data-testid="stRadio"] [role="radiogroup"] {
+    gap: 0.4rem !important;
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+    width: fit-content;
+}
+[data-testid="stRadio"] [role="radiogroup"] label {
+    border-radius: 999px !important;
+    padding: 0.3rem 0.85rem !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.88rem !important;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+    background: var(--primary) !important;
+    color: var(--on-primary) !important;
+}
+[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) p {
+    color: var(--on-primary) !important; font-weight: 600;
+}
+[data-testid="stRadio"] [role="radiogroup"] label > div:first-child { display: none !important; }
+
+/* ---------- tabs ------------------------------------------------------ */
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+    gap: 0.35rem !important;
+    border-bottom: 1px solid var(--divider) !important;
+    background: transparent !important;
+}
+[data-testid="stTabs"] button[data-baseweb="tab"] {
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    font-family: inherit !important;
+    font-size: 0.92rem !important;
+    font-weight: 500 !important;
+    padding: 0.55rem 0.95rem !important;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0 !important;
+}
+[data-testid="stTabs"] button[data-baseweb="tab"]:hover { color: var(--text-primary) !important; background: var(--primary-soft) !important; }
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] { color: var(--primary) !important; font-weight: 600 !important; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background-color: var(--primary) !important; height: 2px !important; }
+[data-testid="stTabs"] [data-baseweb="tab-border"] { background-color: var(--divider) !important; }
+[data-testid="stTabs"] [role="tabpanel"] { padding-top: 1rem !important; }
+
+/* ---------- KPI cards (st.metric) ------------------------------------- */
+[data-testid="stMetric"] {
+    background: linear-gradient(180deg, var(--card-elevated) 0%, var(--card-bg) 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    padding: 1.05rem 1.2rem !important;
+    box-shadow: var(--shadow) !important;
+    position: relative;
+    overflow: hidden;
+}
+[data-testid="stMetric"]::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 3px;
+    background: linear-gradient(180deg, var(--primary), var(--purple));
+}
+[data-testid="stMetricLabel"] p {
+    color: var(--text-muted) !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em;
+}
+[data-testid="stMetricValue"] {
+    color: var(--text-primary) !important;
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+}
+[data-testid="stMetricDelta"] { color: var(--primary) !important; font-size: 0.86rem !important; }
+
+/* ---------- data editor / dataframe ----------------------------------- */
+[data-testid="stDataFrame"], [data-testid="stDataFrameResizable"] {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    overflow: hidden !important;
+    background: var(--input-bg) !important;
+}
+/* only the inner element is filtered: stDataFrame sits inside
+   stDataFrameResizable, so filtering both would invert twice */
+[data-testid="stDataFrame"] { filter: var(--grid-filter); }
+[data-testid="stElementToolbar"] { background: var(--card-bg) !important; border-radius: 8px !important; }
+[data-testid="stElementToolbar"] button { color: var(--text-secondary) !important; }
+
+/* ---------- alerts, expander, misc ------------------------------------ */
+[data-testid="stAlertContainer"] {
+    width: 100% !important;
+    max-width: 1080px;
+    margin-left: auto; margin-right: auto;
+    border-radius: var(--radius-sm) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+[data-testid="stAlertContentSuccess"] p { color: var(--primary) !important; }
+[data-testid="stAlertContentError"] p { color: var(--danger) !important; }
+[data-testid="stAlertContentInfo"] p { color: var(--text-secondary) !important; }
+[data-testid="stAlertContentWarning"] p { color: var(--warning) !important; }
+
+[data-testid="stExpander"] details {
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+}
+[data-testid="stExpander"] summary { color: var(--text-secondary) !important; font-weight: 500 !important; }
+[data-testid="stExpander"] summary:hover { color: var(--primary) !important; }
+[data-testid="stExpander"] svg { fill: var(--text-muted) !important; color: var(--text-muted) !important; }
+
+[data-testid="stTooltipContent"] {
+    background: var(--card-bg) !important; color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important; border-radius: 8px !important;
+}
+
+/* markers used only for CSS scoping - never visible */
+.dss-theme-flag, .dss-header-flag, .dss-toggle-flag, .dss-info-flag,
+.dss-card-flag, .dss-stepper-flag, .dss-footer-flag, .dss-hero-flag { display: none !important; }
+
+/* scrollbars */
+* { scrollbar-color: var(--border) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+/* ---------- bottom dot-wave (from the reference) ---------------------- */
+.dss-wave {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 105px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    overflow: hidden;
+}
+.dss-wave svg { display: block; width: 100%; height: 100%; }
+/* keep the page content above the wave, and the wave clear of the cards */
+[data-testid="stAppViewBlockContainer"] { position: relative; z-index: 1; }
+body:has(.dss-theme-flag.dss-light) .dss-wave { opacity: 0.30; }
+body:has(.dss-theme-flag.dss-light) .dss-wave svg path { stroke: #0E9C90; }
+
+/* ==========================================================================
+   step 2 - Alternatives & Criteria, built to the user's mockup
+   (dark only for now; every colour below is a palette token or a derived one)
+   ========================================================================== */
+
+/* ---------- page header block ---------------------------------------- */
+.dss-pagehead { display: flex; align-items: center; gap: 1.15rem; }
+.dss-pagehead-icon {
+    width: 62px; height: 62px; flex: 0 0 62px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary);
+    background: linear-gradient(150deg, var(--glow-strong), var(--primary-soft));
+    border: 1px solid var(--border);
+    box-shadow: inset 0 0 0 1px var(--ring), 0 10px 24px var(--glow);
+}
+.dss-pagehead-title {
+    font-size: 2.05rem; font-weight: 600; color: var(--text-primary);
+    line-height: 1.12; letter-spacing: -0.2px;
+}
+.dss-pagehead-sub { margin: 0.4rem 0 0 0; color: var(--text-secondary); font-size: 0.95rem; }
+.dss-pagehead-rule { border: 0; border-top: 1px solid var(--divider); margin: 1.1rem 0 1.15rem 0; }
+
+/* ---------- card heads ------------------------------------------------ */
+.dss-s2-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+.dss-s2-icon { color: var(--primary); display: flex; align-items: center; margin-top: 2px; }
+.dss-s2-title { font-size: 1.22rem; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+.dss-s2-sub { margin: 0.3rem 0 0 0; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.45; }
+
+/* ---------- add / reset buttons --------------------------------------- */
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"],
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] {
+    margin: 0 !important;
+    display: flex !important; justify-content: flex-end !important;
+}
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    height: 34px !important; min-height: 34px !important;
+    width: auto !important; padding: 0 14px !important;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid var(--primary) !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    font-size: 0.82rem !important; font-weight: 600 !important;
+    box-shadow: none !important;
+}
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button p,
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button p {
+    color: inherit !important; font-size: 0.82rem !important; font-weight: 600 !important;
+    line-height: 1 !important; margin: 0 !important;
+}
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    content: ""; width: 24px; height: 24px; flex: 0 0 24px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: 24px 24px;
+    mask-repeat: no-repeat; mask-position: center; mask-size: 24px 24px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E %3Cpath d='M12 5v14' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E %3Cpath d='M12 5v14' /%3E%3C/svg%3E");
+}
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    content: ""; width: 18px; height: 18px; flex: 0 0 19px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: 19px 19px;
+    mask-repeat: no-repeat; mask-position: center; mask-size: 19px 19px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /%3E %3Cpath d='M3 3v5h5' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /%3E %3Cpath d='M3 3v5h5' /%3E%3C/svg%3E");
+}
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button:hover,
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button:hover {
+    border-color: var(--primary) !important;
+    background: var(--primary-soft) !important;
+    box-shadow: 0 0 0 3px var(--ring) !important;
+}
+
+/* ---------- small square icon buttons (delete / edit) ------------------ */
+[data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"],
+[data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] {
+    margin: 0 !important;
+    display: flex !important; justify-content: center !important;
+}
+[data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+[data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    width: 30px !important; height: 30px !important; min-height: 30px !important;
+    padding: 0 !important; border-radius: 8px !important;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border) !important;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button p,
+[data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button p { display: none !important; }
+[data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button::before,
+[data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    content: ""; width: 20px; height: 20px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: 20px 20px;
+    mask-repeat: no-repeat; mask-position: center; mask-size: 20px 20px;
+}
+[data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18' /%3E %3Cpath d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' /%3E %3Cpath d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' /%3E %3Cline x1='10' x2='10' y1='11' y2='17' /%3E %3Cline x1='14' x2='14' y1='11' y2='17' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18' /%3E %3Cpath d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' /%3E %3Cpath d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' /%3E %3Cline x1='10' x2='10' y1='11' y2='17' /%3E %3Cline x1='14' x2='14' y1='11' y2='17' /%3E%3C/svg%3E");
+}
+[data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z' /%3E %3Cpath d='m15 5 4 4' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z' /%3E %3Cpath d='m15 5 4 4' /%3E%3C/svg%3E");
+}
+[data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button:hover,
+[data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button:hover {
+    border-color: var(--primary) !important; color: var(--primary) !important;
+    background: var(--primary-soft) !important;
+}
+
+/* ---------- alternative rows ------------------------------------------ */
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background: var(--input-bg) !important;
+    padding: 4px 10px 4px 12px !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    margin-bottom: 0.45rem !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stTextInputRootElement"] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stTextInputRootElement"]:focus-within {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) input {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    font-size: 0.95rem !important; font-weight: 500 !important;
+    height: 30px !important; padding: 0 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stTextInputRootElement"] button {
+    display: none !important;
+}
+.dss-alt-row-icon { display: flex; align-items: center; justify-content: center; color: var(--primary); }
+.dss-alt-row-icon svg { display: block; }
+
+/* ---------- criteria list --------------------------------------------- */
+.dss-crit-head {
+    color: var(--text-secondary); font-size: 0.83rem; font-weight: 600;
+    padding: 0.1rem 0 0.5rem 0;
+}
+.dss-crit-name {
+    display: flex; align-items: center; gap: 0.5rem;
+    color: var(--text-primary); font-size: 0.9rem; font-weight: 500;
+    padding: 0.35rem 0;
+}
+.dss-crit-name svg { color: var(--primary); flex: 0 0 auto; }
+.dss-crit-desc { color: var(--text-secondary); font-size: 0.85rem; padding: 0.35rem 0; line-height: 1.35; }
+.dss-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; padding: 0 11px; border-radius: 6px;
+    font-size: 0.76rem !important; font-weight: 600 !important; line-height: 1;
+}
+.dss-chip-cost { background: var(--primary); color: var(--on-primary); }
+.dss-chip-benefit { background: var(--purple); color: var(--chip-benefit-ink); }
+.dss-edit-head { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
+
+/* ---------- decision data table --------------------------------------- */
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] {
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--border) !important;
+}
+
+/* ---------- step footer ------------------------------------------------ */
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] button,
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] button {
+    height: 46px !important; min-height: 46px !important;
+    width: auto !important; padding: 0 26px !important;
+    border-radius: 10px !important;
+    font-size: 0.95rem !important; font-weight: 600 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] {
+    display: flex !important; justify-content: flex-start !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] {
+    display: flex !important; justify-content: flex-end !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) { margin-top: 0.9rem; }
+
+/* the row must stay one compact strip: no stacked element margins inside it */
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"] > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="element-container"] {
+    margin-bottom: 0 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stTextInputRootElement"] {
+    min-height: 30px !important;
+}
+/* criteria rows keep a tight rhythm too */
+[data-testid="stHorizontalBlock"]:has(.dss-crit-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="element-container"] {
+    margin-bottom: 0 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-crit-row):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"] > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+}
+.dss-chip { white-space: nowrap; }
+
+/* add-button labels stay on one line */
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    white-space: nowrap !important;
+}
+[data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button p,
+[data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button p {
+    white-space: nowrap !important;
+}
+.dss-crit-name { font-size: 0.86rem; }
+.dss-crit-desc { font-size: 0.8rem; }
+.dss-chip { font-size: 0.72rem !important; padding: 0 9px; }
+
+/* a bordered card sitting directly in the page column must fill the width */
+[data-testid="stVerticalBlockBorderWrapper"] { align-self: stretch !important; }
+.dss-s2-sub { font-size: 0.82rem; }
+/* footer: Back hard left, Continue hard right */
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"] > div > [data-testid="stVerticalBlock"],
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"] > div > [data-testid="stVerticalBlock"] {
+    align-items: stretch !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] {
+    justify-content: flex-start !important; display: flex !important; width: 100% !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] {
+    justify-content: flex-end !important; display: flex !important; width: 100% !important;
+}
+
+/* the Decision Data card spans the page like the two cards above it */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.dss-table-flag) { width: 100% !important; align-self: stretch !important; }
+/* footer alignment: decided by the column the button sits in, not by the row */
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"]:first-child [data-testid="stButton"] {
+    justify-content: flex-start !important; display: flex !important; width: 100% !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"]:last-child [data-testid="stButton"] {
+    justify-content: flex-end !important; display: flex !important; width: 100% !important;
+}
+
+/* the Decision Data card is a full-width band, not a 1080px column */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.dss-table-flag) { max-width: none !important; width: 100% !important; }
+
+/* same specificity as the card rule above, so the Decision Data band wins the tie */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-table-flag) {
+    max-width: none !important; width: 100% !important;
+}
+
+/* small circular icon tile per criterion, tinted by its type */
+.dss-crit-tile {
+    width: 24px; height: 24px; flex: 0 0 24px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.dss-crit-tile svg { width: 18px; height: 18px; display: block; }
+.dss-crit-tile-cost { background: var(--primary-soft); color: var(--primary); }
+.dss-crit-tile-benefit { background: var(--purple-soft); color: var(--purple); }
+
+/* the icon tile must not cost the criterion name its room */
+.dss-crit-name { font-size: 0.82rem; gap: 0.42rem; }
+.dss-crit-name > span:last-child { white-space: nowrap; }
+
+/* ==========================================================================
+   step 2 fills the page width like the mockup does at its own width
+   ========================================================================== */
+body:has(.dss-s2-flag) [data-testid="stAppViewBlockContainer"] {
+    max-width: none !important;
+    padding: 78px clamp(32px, 3.65vw, 76px) 120px clamp(32px, 3.65vw, 76px) !important;
+}
+/* roomier card padding on this page, as in the mockup */
+body:has(.dss-s2-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-card-flag) {
+    padding: 1.5rem 1.6rem 1.5rem 1.6rem !important;
+}
+/* the gap between the header block and the cards */
+body:has(.dss-s2-flag) .dss-pagehead-rule {
+    margin: 1.1rem 0 clamp(40px, 5.2vw, 96px) 0;
+}
+/* the table card keeps the last column off its edge, and fades when it scrolls */
+[data-testid="element-container"]:has([data-testid="stDataEditor"]):not(:has([data-testid="element-container"])) {
+    position: relative;
+}
+[data-testid="element-container"]:has([data-testid="stDataEditor"]):not(:has([data-testid="element-container"]))::after {
+    content: "";
+    position: absolute; right: 2px; top: 2px; bottom: 2px; width: 26px;
+    background: linear-gradient(90deg, transparent, var(--card-bg));
+    border-radius: 0 12px 12px 0;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   step 2 - sizes matched to the mockup's own pixel values
+   (the mockup is a 1366x768 page captured at 1.224x, so its numbers divide by 1.224)
+   ========================================================================== */
+body:has(.dss-s2-flag) .dss-pagehead-icon { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 14px; }
+body:has(.dss-s2-flag) .dss-pagehead-title { font-size: 1.875rem; }
+body:has(.dss-s2-flag) .dss-pagehead-sub { font-size: 0.85rem; margin-top: 0.3rem; }
+body:has(.dss-s2-flag) .dss-pagehead-rule { margin: 0.9rem 0 60px 0; }
+body:has(.dss-s2-flag) .dss-s2-title { font-size: 1.06rem; }
+body:has(.dss-s2-flag) .dss-s2-sub { font-size: 0.78rem; margin-top: 0.25rem; }
+body:has(.dss-s2-flag) .dss-s2-icon svg { width: 40px; height: 40px; }
+
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    height: 30px !important; min-height: 30px !important; padding: 0 12px !important;
+    border-radius: 8px !important; font-size: 0.76rem !important;
+}
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-add):not(:has([data-testid="column"])) [data-testid="stButton"] button p,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-reset):not(:has([data-testid="column"])) [data-testid="stButton"] button p {
+    font-size: 0.76rem !important;
+}
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    width: 26px !important; height: 26px !important; min-height: 26px !important; border-radius: 7px !important;
+}
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button::before,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    width: 13px; height: 13px;
+    -webkit-mask-size: 13px 13px; mask-size: 13px 13px;
+}
+
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    min-height: 44px !important; height: 44px !important;
+    padding: 0 10px 0 12px !important;
+    margin-bottom: 8px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) input {
+    height: 26px !important; font-size: 0.85rem !important; line-height: 26px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stTextInputRootElement"] {
+    min-height: 26px !important; height: 26px !important;
+}
+body:has(.dss-s2-flag) .dss-alt-row-icon svg { width: 30px; height: 30px; }
+
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-crit-name):not(:has([data-testid="stHorizontalBlock"])) {
+    min-height: 44px !important;
+}
+body:has(.dss-s2-flag) .dss-crit-tile { width: 26px; height: 26px; flex: 0 0 26px; }
+body:has(.dss-s2-flag) .dss-crit-tile svg { width: 18px; height: 18px; }
+body:has(.dss-s2-flag) .dss-crit-name { font-size: 0.8rem; gap: 0.4rem; padding: 0; }
+body:has(.dss-s2-flag) .dss-crit-desc { font-size: 0.78rem; padding: 0; }
+body:has(.dss-s2-flag) .dss-chip { height: 22px; padding: 0 8px; border-radius: 5px; font-size: 0.66rem !important; }
+body:has(.dss-s2-flag) .dss-crit-head { font-size: 0.76rem; padding-bottom: 0.35rem; }
+
+/* the row that holds the two cards: equal heights, 60px below it (the gap above is 60 too) */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) {
+    align-items: stretch !important;
+    margin-bottom: 60px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) > [data-testid="column"] {
+    display: flex !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) > [data-testid="column"] > div {
+    display: flex !important; flex: 1 1 auto !important; width: 100% !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) [data-testid="stVerticalBlockBorderWrapper"] {
+    height: 100% !important;
+}
+
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] button {
+    height: 40px !important; min-height: 40px !important; padding: 0 22px !important;
+    border-radius: 9px !important; font-size: 0.88rem !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"]:first-child [data-testid="stButton"] button {
+    min-width: 100px !important;
+}
+
+body:has(.dss-s2-flag) .dss-s2-sub-line { margin: 0.35rem 0 0 0; padding-left: 33px; font-size: 0.78rem; }
+body:has(.dss-s2-flag) .dss-s2-head { align-items: center; }
+
+/* the grid keeps clear of the card's right edge */
+body:has(.dss-s2-flag) [data-testid="element-container"]:has([data-testid="stDataEditor"]):not(:has([data-testid="element-container"])) {
+    padding-right: 8px;
+}
+
+/* ==========================================================================
+   glow - iteration 1
+   Technique (css.dev/how-to/glow-effect, confirmed): two box-shadow layers with
+   no offset, one tight and one wide, both a translucent mix of the element's own
+   colour. One blurred layer alone reads as a halo or as nothing; the tight layer
+   lights the edge, the wide one carries the light out. Only on focal points.
+   ========================================================================== */
+:root {
+    --glow-tight: color-mix(in oklab, var(--primary) 60%, transparent);
+    --glow-wide: color-mix(in oklab, var(--primary) 40%, transparent);
+}
+[data-testid="stBaseButton-primary"] {
+    box-shadow: 0 0 4px var(--glow-tight), 0 0 22px var(--glow-wide) !important;
+}
+[data-testid="stBaseButton-primary"]:hover {
+    box-shadow: 0 0 6px var(--glow-tight), 0 0 34px var(--glow-wide) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+    box-shadow: 0 0 4px var(--glow-tight), 0 0 18px var(--glow-wide) !important;
+}
+.dss-pagehead-icon {
+    box-shadow: inset 0 0 0 1px var(--ring), 0 0 5px var(--glow-tight), 0 0 24px var(--glow-wide) !important;
+}
+
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) { margin-bottom: 60px !important; }
+body:has(.dss-s2-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-table-flag) { margin-top: 0 !important; padding-right: 26px !important; }
+body:has(.dss-s2-flag) [data-testid="element-container"]:has([data-testid="stDataEditor"]):not(:has([data-testid="element-container"])) { padding-right: 0; }
+body:has(.dss-s2-flag) [data-testid="stDataEditor"], body:has(.dss-s2-flag) [data-testid="stDataFrame"] { max-width: 100% !important; }
+
+/* glow iteration 2: more light in the tight layer, wide layer pulled in */
+:root {
+    --glow-tight: color-mix(in oklab, var(--primary) 72%, transparent);
+    --glow-wide: color-mix(in oklab, var(--primary) 30%, transparent);
+}
+[data-testid="stBaseButton-primary"] {
+    box-shadow: 0 0 6px var(--glow-tight), 0 0 26px var(--glow-wide) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+    box-shadow: 0 0 5px var(--glow-tight), 0 0 16px var(--glow-wide) !important;
+}
+.dss-pagehead-icon {
+    box-shadow: inset 0 0 0 1px var(--ring), 0 0 6px var(--glow-tight), 0 0 20px var(--glow-wide) !important;
+}
+
+/* glow iteration 3: the wide layer goes a little further, the tight layer stays */
+:root {
+    --glow-tight: color-mix(in oklab, var(--primary) 70%, transparent);
+    --glow-wide: color-mix(in oklab, var(--primary) 34%, transparent);
+}
+[data-testid="stBaseButton-primary"] {
+    box-shadow: 0 0 8px var(--glow-tight), 0 0 36px var(--glow-wide) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-stepper-flag) [data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+    box-shadow: 0 0 6px var(--glow-tight), 0 0 20px var(--glow-wide) !important;
+}
+.dss-pagehead-icon {
+    box-shadow: inset 0 0 0 1px var(--ring), 0 0 7px var(--glow-tight), 0 0 26px var(--glow-wide) !important;
+}
+
+/* final rhythm: 8px inside the cards, 60px around them, 60px between them */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) {
+    gap: 60px !important;
+    margin-bottom: 44px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) [data-testid="stVerticalBlock"] {
+    gap: 8px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    margin-bottom: 0 !important;
+}
+
+/* ---------- overlap + centring fixes --------------------------------- */
+body:has(.dss-s2-flag) .dss-s2-sub { padding-left: 33px; margin: 5px 0 0 0; font-size: 0.78rem; }
+body:has(.dss-s2-flag) .dss-s2-sub-line { padding-left: 0; }
+body:has(.dss-s2-flag) .dss-s2-head { align-items: center; gap: 12px; }
+body:has(.dss-s2-flag) .dss-pagehead { align-items: flex-start; }
+body:has(.dss-s2-flag) .dss-pagehead-icon { margin-top: -12px; }
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) { align-items: flex-start !important; }
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) > [data-testid="column"] > div { flex: 0 0 auto !important; }
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) [data-testid="stVerticalBlockBorderWrapper"] { height: auto !important; }
+
+body:has(.dss-s2-flag) .dss-s2-sub-line {
+    padding: 5px 0 3px 33px !important;
+    margin: 0 !important;
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-s2-sub-line) { height: auto !important; }
+body:has(.dss-s2-flag) [data-testid="element-container"]:has([data-testid="stDataEditor"]):not(:has([data-testid="element-container"])) {
+    padding-right: 14px;
+}
+
+/* Streamlit measures these markdown containers short, so the text spills into the
+   next element. Force the box to own its line. */
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-s2-sub-line) {
+    min-height: 27px !important;
+    height: auto !important;
+}
+body:has(.dss-s2-flag) .dss-s2-sub-line { display: block; }
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-crit-head) { min-height: 24px !important; }
+
+
+body:has(.dss-s2-flag) [data-testid="stDataEditor"], body:has(.dss-s2-flag) [data-testid="stDataFrame"] { width: 100% !important; }
+
+/* step-2 chips: optical centre inside the row */
+body:has(.dss-s2-flag) .dss-chip { position: relative; top: -2px; }
+
+/* step-2 grid: Streamlit's dark theme now paints the canvas itself, so the
+   invert filter used on the other steps would flip it back to light. */
+body:has(.dss-s2-flag) [data-testid="stDataFrame"] { filter: invert(1) hue-rotate(180deg) saturate(0.85) brightness(1.02) !important; }
+
+/* ==========================================================================
+   step 2 density pass: compress the vertical rhythm to the mockup's scale
+   (rows 44 -> 32, block gaps 60 -> 32, page-head top padding 78 -> 48,
+   card padding 24/26 -> 16/20, footer gap 60 -> 24). Type sizes unchanged.
+   ========================================================================== */
+body:has(.dss-s2-flag) [data-testid="stAppViewBlockContainer"] {
+    padding-top: 48px !important;
+}
+body:has(.dss-s2-flag) .dss-pagehead-rule {
+    margin: 0.7rem 0 32px 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-card-flag) {
+    padding: 16px 20px 16px 20px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    min-height: 32px !important; height: 32px !important;
+    margin-bottom: 6px !important;
+    padding: 0 10px 0 12px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) input {
+    height: 24px !important; line-height: 24px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stTextInputRootElement"] {
+    min-height: 24px !important; height: 24px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-crit-name):not(:has([data-testid="stHorizontalBlock"])) {
+    min-height: 32px !important;
+}
+body:has(.dss-s2-flag) .dss-crit-head {
+    padding-bottom: 0.25rem !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) {
+    margin-bottom: 32px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) {
+    margin-top: 24px !important;
+}
+body:has(.dss-s2-flag) .dss-s2-sub-line { padding: 3px 0 2px 33px !important; }
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-s2-sub-line) { min-height: 24px !important; }
+
+/* tighten the internal gaps inside the step-2 cards */
+body:has(.dss-s2-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-card-flag) [data-testid="stVerticalBlock"] {
+    gap: 6px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    margin-bottom: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-crit-name):not(:has([data-testid="stHorizontalBlock"])) {
+    margin-bottom: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) {
+    margin-bottom: 26px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) > [data-testid="column"] > div {
+    margin-bottom: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):has(.dss-crit-name) {
+    margin-bottom: 16px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-card-flag) [data-testid="stVerticalBlock"] {
+    gap: 5px !important;
+}
+
+/* the container's top padding is the fixed header's clearance (77px bar + 1px
+   rule); it must stay. The space the density pass takes out is the gap between
+   the stepper and the page-head block, which is what the 48px target meant. */
+body:has(.dss-s2-flag) [data-testid="stAppViewBlockContainer"] {
+    padding-top: 78px !important;
+}
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-pagehead) {
+    margin-top: -30px !important;
+}
+body:has(.dss-s2-flag) .dss-s2-sub-line { padding: 4px 0 3px 33px !important; }
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-s2-sub-line) { min-height: 27px !important; }
+
+/* the subtitle line owns its full text height plus clear air below it, so the
+   grid and the first row can never ride up into it */
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-s2-sub-line) {
+    min-height: 30px !important;
+    margin-bottom: 4px !important;
+}
+body:has(.dss-s2-flag) .dss-s2-sub-line { padding: 4px 0 3px 33px !important; line-height: 1.35 !important; }
+body:has(.dss-s2-flag) [data-testid="element-container"]:has([data-testid="stDataEditor"]):not(:has([data-testid="element-container"])) {
+    margin-top: 10px !important;
+}
+/* the Decision Data head carries title + subtitle in one measured block; it was
+   measured short, so the grid rode up into the subtitle's descenders */
+body:has(.dss-s2-flag) [data-testid="element-container"]:has(.dss-s2-sub):not(:has(.dss-s2-sub-line)) {
+    min-height: 54px !important;
+    margin-bottom: 4px !important;
+}
+/* the three block gaps must be equal: above the cards 32, cards -> table 32,
+   table -> footer 32. This one was carrying an extra 42 from the wrapper. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])) {
+    margin-top: -18px !important;
+}
+
+/* ==========================================================================
+   step 2: Decision Data is a real HTML table (Streamlit widgets, our CSS),
+   matching the mockup: teal header band, hairline separators, distinct first
+   column, numbers right aligned, native inputs for inline editing.
+   ========================================================================== */
+body:has(.dss-s2-flag) .dss-thead,
+body:has(.dss-s2-flag) .dss-trow { display: none !important; }
+
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) {
+    gap: 0 !important;
+    align-items: stretch !important;
+    border-radius: 10px;
+    overflow: hidden;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) {
+    background: linear-gradient(90deg, rgba(0, 214, 200, 0.10) 0%, rgba(0, 214, 200, 0.22) 100%);
+    border-bottom: 1px solid rgba(0, 214, 200, 0.38);
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) {
+    border-bottom: 1px solid var(--divider);
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow):last-of-type {
+    border-bottom: 0;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) > [data-testid="column"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"] {
+    border-right: 1px solid var(--divider);
+    padding: 0 !important;
+    min-width: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) > [data-testid="column"]:last-child,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"]:last-child {
+    border-right: 0;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"]:first-child {
+    background: rgba(255, 255, 255, 0.018);
+}
+/* header cells */
+body:has(.dss-s2-flag) .dss-th {
+    padding: 9px 14px 8px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body:has(.dss-s2-flag) .dss-th-left { text-align: left; }
+body:has(.dss-s2-flag) .dss-th-arrow { color: var(--text-secondary); }
+/* cells */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stVerticalBlock"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="element-container"] {
+    gap: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stTextInputRootElement"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInputContainer"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInput"] > div {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) input {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-align: right;
+    padding: 0 14px !important;
+    height: 34px !important;
+    font-size: 0.85rem !important;
+    color: var(--text-primary) !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"]:first-child input {
+    text-align: left;
+    font-weight: 500;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInputStepUp"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInputStepDown"] {
+    display: none !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInputContainer"] button {
+    display: none !important;
+}
+body:has(.dss-s2-flag) .dss-td-name {
+    padding: 0 14px;
+    height: 34px;
+    line-height: 34px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* strip BaseWeb's input chrome inside the table cells */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] * {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] [data-baseweb],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] [data-testid="stNumberInput"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] [data-testid="stNumberInputContainer"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] div {
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] input {
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+/* header labels may take two lines instead of being cut */
+body:has(.dss-s2-flag) .dss-th {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+    padding: 8px 12px !important;
+    font-size: 0.75rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 36px;
+}
+body:has(.dss-s2-flag) .dss-th-left { justify-content: flex-start; }
+
+/* one line per header cell, matching the mockup's short labels */
+body:has(.dss-s2-flag) .dss-th { white-space: nowrap !important; }
+/* row height: the cells own it, not the widget wrappers */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] [data-testid="stNumberInput"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="column"] [data-testid="stTextInput"] {
+    min-height: 0 !important;
+    height: 36px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) input { height: 36px !important; }
+body:has(.dss-s2-flag) .dss-td-name { height: 36px; line-height: 36px; }
+
+/* row heights are ours: 38px bands, like the mockup */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) > [data-testid="column"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"] > div,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) > [data-testid="column"] > div,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="element-container"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) [data-testid="element-container"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stVerticalBlock"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) [data-testid="stVerticalBlock"] {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+}
+body:has(.dss-s2-flag) .dss-th { min-height: 38px !important; padding: 0 12px !important; }
+body:has(.dss-s2-flag) .dss-th-arrow { margin-left: 4px; }
+
+/* forced band heights pushed the cell text down; let the cells size the band */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) > [data-testid="column"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) > [data-testid="column"] > div,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) > [data-testid="column"] > div,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="element-container"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) [data-testid="element-container"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stVerticalBlock"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) [data-testid="stVerticalBlock"] {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="element-container"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-thead) [data-testid="element-container"] {
+    display: flex;
+    align-items: center;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+body:has(.dss-s2-flag) .dss-th { min-height: 38px !important; padding: 0 12px !important; display: flex; align-items: center; }
+
+/* ==========================================================================
+   icon inventory pass: the mockup's icon-bearing controls get real boxes
+   ========================================================================== */
+/* alternative row: the two-person glyph sits in a small tinted tile */
+body:has(.dss-s2-flag) .dss-alt-row-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 10px;
+    background: rgba(0, 214, 200, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+body:has(.dss-s2-flag) .dss-alt-row-icon svg { width: 30px !important; height: 30px !important; }
+/* delete and edit: outlined rounded squares with a readable glyph */
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--divider) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button:hover,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button:hover {
+    border-color: var(--primary) !important;
+    background: rgba(0, 214, 200, 0.10) !important;
+}
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button::before,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    width: 20px !important;
+    height: 20px !important;
+    -webkit-mask-size: 20px 20px !important;
+    mask-size: 20px 20px !important;
+    background-color: var(--text-secondary) !important;
+}
+/* rows must be tall enough to hold a 30px control with air above and below */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    min-height: 46px !important;
+    height: 46px !important;
+    padding: 0 0 0 10px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-crit-name):not(:has([data-testid="stHorizontalBlock"])) {
+    min-height: 40px !important;
+}
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-del):not(:has([data-testid="column"])) [data-testid="stButton"] button,
+body:has(.dss-s2-flag) [data-testid="column"]:has(.dss-ibtn-edit):not(:has([data-testid="column"])) [data-testid="stButton"] button {
+    width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    border-radius: 8px !important;
+}
+
+/* tighten the table bands to the mockup's scale */
+body:has(.dss-s2-flag) .dss-th { min-height: 30px !important; font-size: 0.78rem !important; }
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-baseweb="input"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInput"] > div,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) [data-testid="stNumberInput"] {
+    min-height: 34px !important;
+    height: 34px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-trow) input { height: 34px !important; padding: 0 12px !important; }
+body:has(.dss-s2-flag) .dss-td-name { height: 34px; line-height: 34px; padding: 0 12px; }
+
+/* ---------- footer arrows (lucide arrow-left / arrow-right) ------------- */
+[data-testid="column"]:has(.dss-arrow-back):not(:has([data-testid="column"])) [data-testid="stButton"] button::before,
+[data-testid="column"]:has(.dss-arrow-fwd):not(:has([data-testid="column"])) [data-testid="stButton"] button::after {
+    content: ""; width: 24px; height: 24px; flex: 0 0 24px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: 24px 24px;
+    mask-repeat: no-repeat; mask-position: center; mask-size: 24px 24px;
+}
+[data-testid="column"]:has(.dss-arrow-back):not(:has([data-testid="column"])) [data-testid="stButton"] button::before {
+    margin-right: 8px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7' /%3E %3Cpath d='M19 12H5' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7' /%3E %3Cpath d='M19 12H5' /%3E%3C/svg%3E");
+}
+[data-testid="column"]:has(.dss-arrow-fwd):not(:has([data-testid="column"])) [data-testid="stButton"] button::after {
+    margin-left: 8px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E %3Cpath d='m12 5 7 7-7 7' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14' /%3E %3Cpath d='m12 5 7 7-7 7' /%3E%3C/svg%3E");
+}
+
+
+/* ---------- alternative row: the delete is the mockup's own rounded-square button ----
+   Measured off the mockup JPEG (1672px wide = 1366 CSS, scale 1.2240 px/CSS):
+     button box            42 x 42 px      = 34.3 x 34.3 CSS
+     border                1px, rgb(47,65,89) over the surface = rgba(255,255,255,.11)
+     fill                  rgb(21,42,63) over rgb(13,34,55)   = rgba(255,255,255,.03)
+     corner                inset 7px at d=0 -> radius ~9 px    = 7.4 CSS
+     ink                   19 x 21 px      = 15.5 x 17.2 CSS
+     ink margins           l 12 r 11 t 10 b 11 px = 9.8 / 9.0 / 8.2 / 9.0 CSS (centred, off by 0.5px)
+     button right edge     33 px inside the card's inner edge = 27.0 CSS
+   Reproduced here at 34 x 34 with a 20px glyph box, whose ink lands at the same margins. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) {
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    align-self: center !important;
+    display: flex !important; align-items: center !important; justify-content: flex-end !important;
+    margin: 0 !important; padding: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) > div {
+    width: 100% !important; height: 44px !important;
+    display: flex !important; align-items: center !important; justify-content: flex-end !important;
+    margin: 0 !important; padding: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] {
+    width: 100% !important; height: 44px !important;
+    display: flex !important; align-items: center !important; justify-content: flex-end !important;
+    margin: 0 !important; padding: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) {
+    position: relative !important;
+}
+/* Streamlit gives the delete column's vertical block a 5px gap, which makes it 49px tall
+   inside a 44px column and pushes the button 2.5px low. Kill the gap so the button centres. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stVerticalBlock"] {
+    gap: 0 !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stTooltipHoverTarget"] {
+    position: absolute !important;
+    top: 0 !important; right: 6px !important;
+    width: 34px !important; height: 44px !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    margin: 0 !important; padding: 0 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button {
+    flex: 0 0 34px !important;
+    width: 34px !important; height: 34px !important;
+    min-width: 34px !important; min-height: 34px !important;
+    max-width: 34px !important; max-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: var(--text-secondary) !important;
+    box-shadow: none !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button::before {
+    width: 20px !important; height: 20px !important;
+    margin: 0 !important; padding: 0 !important;
+    -webkit-mask-size: 20px 20px !important; mask-size: 20px 20px !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button:hover,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button:focus-visible {
+    border-color: var(--primary) !important;
+    background: rgba(0, 214, 200, 0.10) !important;
+    color: var(--primary) !important;
+}
+
+/* ---------- the bar is CUT before the delete button, as the mockup does ----------
+   Mockup measurements: the bar's rounded right edge sits 9 px (7.4 CSS) left of the
+   button's left border; there is no second frame beyond the button - the card's own
+   border is 27.0 CSS past it. So the row box keeps its geometry but stops painting:
+   a pseudo-element draws the bar up to 47px from the row's inner right edge, and the
+   button sits in the open space after it, 27 CSS inside the card's inner edge. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) {
+    background: transparent !important;
+    border-color: transparent !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    position: relative !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"]))::before {
+    content: "" !important;
+    position: absolute !important;
+    top: -1px !important; bottom: -1px !important; left: -1px !important; right: 47px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background: var(--input-bg) !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"] {
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+/* ---------- delete button colours matched to the mockup (this button only) ----------
+   Mockup: ink peak lum 247, border rgb(47,65,89).
+   --text-primary #F4F7FB renders at peak 247.3 -> the ink.
+   --border #29445C renders at rgb(41,68,92) -> the border, the nearest existing token
+   (mockup rgb(47,65,89); --input-border #354D65 would overshoot at rgb(53,77,101)). */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button {
+    border-color: var(--border) !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button::before {
+    background-color: var(--text-primary) !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button:hover::before,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-alt-row):not(:has([data-testid="stHorizontalBlock"])) [data-testid="column"]:has(.dss-ibtn-del) [data-testid="stButton"] button:focus-visible::before {
+    background-color: var(--primary) !important;
+}
+
+/* ---------- sticky footer: Back and Continue pinned to the viewport ----------
+   The footer leaves the page flow and sits at the bottom of the viewport; the page
+   content scrolls underneath it. The row keeps the content column's own inset
+   (the block container pads 3.65% each side at every width we test), so the two
+   buttons stay on the content's edges instead of drifting to the screen edges.
+   A gradient band, not a bar, separates the footer from what slides under it. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])),
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) {
+    position: fixed !important;
+    left: 0 !important; right: 0 !important; bottom: 0 !important;
+    height: 56px !important; min-height: 56px !important; max-height: 56px !important;
+    margin: 0 !important;
+    padding: 0 3.65% !important;
+    align-items: center !important;
+    background: none !important;
+    border: 0 !important;
+    z-index: 5 !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"]))::before,
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"]))::before,
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"]))::before {
+    content: "" !important;
+    position: fixed !important;
+    left: 0 !important; right: 0 !important; bottom: 0 !important;
+    height: 84px !important;
+    z-index: -1 !important;
+    pointer-events: none !important;
+    background: linear-gradient(180deg, transparent 0%, var(--bg-main) 62%) !important;
+}
+/* the content clears the footer: footer 56 + the 16px gap it used to leave above itself */
+body:has(.dss-s2-flag) [data-testid="stAppViewBlockContainer"] {
+    padding-bottom: 192px !important;
+}
+/* the decorative wave keeps clear of the footer band instead of sitting behind it */
+.dss-wave { bottom: 56px !important; }
+
+/* the wave is decoration behind the page: keep it under the cards, not over them */
+.dss-wave { z-index: -1 !important; }
+
+/* ---------- footer sits on the content column, not on the viewport ----------
+   The row is fixed, so its left/right are measured from the viewport: 3.65% is the
+   block container's own horizontal padding (49.86px at 1366, 70.08px at 1920), so
+   the row lands exactly on the column the cards live in, on every step and width.
+   This also drops the 1080px strip steps 1/3/5 used to carry. */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])),
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) {
+    left: 3.65% !important; right: 3.65% !important;
+    width: auto !important; max-width: none !important; min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* the same compact buttons on every step: no full-width button on 1/3/4/5 */
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] button {
+    width: auto !important; min-width: 0 !important;
+    height: 46px !important; min-height: 46px !important; max-height: 46px !important;
+    padding: 0 26px !important;
+    border-radius: 10px !important;
+    font-size: 0.95rem !important; font-weight: 600 !important;
+    white-space: nowrap !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"]:first-child [data-testid="stButton"] {
+    display: flex !important; justify-content: flex-start !important; width: 100% !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"]:last-child [data-testid="stButton"] {
+    display: flex !important; justify-content: flex-end !important; width: 100% !important;
+}
+
+/* ---------- footer row lands exactly on each step's own content column ----------
+   The two families of steps have different containers, measured at 1366:
+     step 2      : block container max-width none, padding 3.65%  -> content 49.86 .. 1316.14
+     steps 1/3/4/5: block container max-width 1298, padding 24px   -> content 58 .. 1308
+   So each footer row is pinned to its own column instead of to the viewport, and
+   the buttons take the compact step-2 size everywhere (40 high, radius 9, 22px pad). */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])) {
+    left: 3.65vw !important; right: auto !important;
+    width: calc(100vw - 7.3vw) !important;
+    max-width: none !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) {
+    left: max(24px, calc(50vw - 625px)) !important; right: auto !important;
+    width: min(1250px, calc(100vw - 48px)) !important;
+    max-width: none !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] button {
+    width: auto !important; min-width: 0 !important;
+    height: 40px !important; min-height: 40px !important; max-height: 40px !important;
+    padding: 0 22px !important;
+    border-radius: 9px !important;
+    font-size: 0.88rem !important; font-weight: 600 !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) > [data-testid="column"]:first-child [data-testid="stButton"] button {
+    min-width: 100px !important;
+}
+
+/* the row that carries steps 1/3/4/5's footer also carries a width:100% !important rule
+   with a 1080 cap; match its specificity so the column width actually lands */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="column"] > [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-footer-flag) {
+    left: max(24px, calc(50vw - 625px)) !important;
+    right: auto !important;
+    width: min(1250px, calc(100vw - 48px)) !important;
+    max-width: none !important;
+}
+
+/* ==========================================================================
+   step 3 - Criteria Weights, rebuilt to the user's mockup
+   ========================================================================== */
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-card) {
+    padding: 27px 34px 23px 34px !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+/* the step-3 row and its two columns run edge to edge, like the mockup */
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-card) > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-card) [data-testid="stMarkdown"],
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-card) [data-testid="stMarkdownContainer"] {
+    display: flow-root !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s3-card) {
+    padding: 0 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s3-card) > [data-testid="column"] {
+    padding: 0 !important;
+}
+body:has(.dss-s3-flag) .dss-s3-card, body:has(.dss-s3-flag) .dss-s3-flag { display: block !important; height: 0 !important; line-height: 0 !important; font-size: 0 !important; }
+body:has(.dss-s3-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-s3-card),
+body:has(.dss-s3-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-s3-flag) {
+    display: none !important;
+}
+body:has(.dss-s3-flag) .dss-s3-head { align-items: center; gap: 18px; min-height: 74px; }
+body:has(.dss-s3-flag) .dss-s3-headicon {
+    width: 74px; height: 74px; flex: 0 0 74px;
+    border-radius: 14px;
+    background: rgba(0, 214, 200, 0.12);
+    border: 1px solid rgba(0, 214, 200, 0.22);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+}
+body:has(.dss-s3-flag) .dss-s3-headicon svg { width: 52px; height: 52px; display: block; }
+body:has(.dss-s3-flag) .dss-s3-head .dss-card-title { font-size: 28px !important; line-height: 1.15 !important; margin: 0 !important; }
+body:has(.dss-s3-flag) .dss-s3-head .dss-card-sub { font-size: 14px; margin: 6px 0 0 0; }
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-th):not(:has([data-testid="stHorizontalBlock"])) {
+    background: rgba(0, 214, 200, 0.10) !important;
+    border: 1px solid rgba(0, 214, 200, 0.16) !important;
+    border-radius: 10px !important;
+    padding: 0 14px !important;
+    min-height: 46px !important;
+    margin: 20px 0 0 0 !important;
+    align-items: center !important;
+}
+body:has(.dss-s3-flag) .dss-s3-th { color: var(--text-primary); font-size: 14px; font-weight: 600; }
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit):not(:has([data-testid="stHorizontalBlock"])) {
+    padding: 0 14px !important;
+    min-height: 54px !important;
+    margin: 0 !important;
+    border: 1px solid transparent !important;
+    border-top: 1px solid var(--divider) !important;
+    align-items: center !important;
+}
+body:has(.dss-s3-flag) .dss-s3-crit { display: flex; align-items: center; gap: 14px; color: var(--text-primary);
+    font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body:has(.dss-s3-flag) .dss-s3-glyph { display: inline-flex; align-items: center; justify-content: center;
+    color: var(--warning); flex: 0 0 26px; width: 26px; height: 26px; }
+body:has(.dss-s3-flag) .dss-s3-glyph svg { width: 26px; height: 26px; display: block; }
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    background: #1D4ED8 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 11px !important;
+    justify-content: center !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stSelectbox"] svg { color: #FFFFFF !important; fill: #FFFFFF !important; }
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stSelectbox"],
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stSelectbox"] > div,
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"],
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div {
+    margin: 0 !important; width: fit-content !important; min-width: 0 !important; max-width: none !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div {
+    padding: 0 13px !important; justify-content: center !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div > div {
+    white-space: nowrap !important; overflow: visible !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] { margin: 0 !important; }
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] {
+    background: var(--input-bg) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 4px 0 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] > div {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] input {
+    color: var(--text-primary) !important; font-size: 15px !important; font-weight: 600 !important;
+    height: 34px !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stTextInput"] { margin: 0 !important; }
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stTextInputRootElement"] {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stTextInputRootElement"]:hover {
+    border-color: var(--divider) !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stTextInputRootElement"]:focus-within {
+    border-color: var(--primary) !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stTextInput"] input {
+    color: var(--text-secondary) !important; font-size: 13px !important; height: 34px !important; padding: 0 8px !important;
+}
+body:has(.dss-s3-flag) .dss-s3-total {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 14px; padding: 0 16px; min-height: 52px;
+    border: 1px solid rgba(0, 214, 200, 0.28);
+    border-radius: 10px;
+    background: rgba(0, 214, 200, 0.10);
+}
+body:has(.dss-s3-flag) .dss-s3-totalicon { color: var(--primary); display: flex; }
+body:has(.dss-s3-flag) .dss-s3-totaltext { color: var(--primary); font-size: 15px; font-weight: 600; flex: 1 1 auto; }
+body:has(.dss-s3-flag) .dss-s3-totaltext b { font-weight: 700; }
+body:has(.dss-s3-flag) .dss-s3-totalcheck {
+    color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%; background: #22C55E;
+}
+body:has(.dss-s3-flag) .dss-s3-totalcheck svg { width: 17px; height: 17px; stroke-width: 3; }
+body:has(.dss-s3-flag) .dss-s3-total.is-off { border-color: rgba(232, 185, 106, 0.45); background: rgba(232, 185, 106, 0.10); }
+body:has(.dss-s3-flag) .dss-s3-total.is-off .dss-s3-totalicon,
+body:has(.dss-s3-flag) .dss-s3-total.is-off .dss-s3-totaltext { color: var(--warning); }
+body:has(.dss-s3-flag) .dss-s3-gap { height: 14px; }
+body:has(.dss-s3-flag) [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+body:has(.dss-s3-flag) .dss-s3-tip {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-top: 0; padding: 11px 16px 12px 16px;
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+}
+body:has(.dss-s3-flag) .dss-s3-tipicon { color: var(--warning); display: flex; flex: 0 0 20px; }
+body:has(.dss-s3-flag) .dss-s3-tipicon svg { width: 22px; height: 22px; }
+body:has(.dss-s3-flag) .dss-s3-tiptitle { color: var(--text-primary); font-size: 14px; font-weight: 600; line-height: 1.35; }
+body:has(.dss-s3-flag) .dss-s3-tiptext { color: var(--text-secondary); font-size: 13px; margin-top: 1px; line-height: 1.35; }
+
+/* number stepper: one quiet box, like the mockup's single field */
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] button {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: var(--text-secondary) !important; width: 22px !important; min-width: 22px !important;
+    height: 32px !important; border-radius: 8px !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] button:hover {
+    background: rgba(255,255,255,0.06) !important; color: var(--text-primary) !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
+    border: 0 !important; background: transparent !important;
+}
+
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] > div > div,
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] button {
+    border-left: 0 !important; border-right: 0 !important;
+}
+
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] * {
+    border: 0 !important; box-shadow: none !important;
+}
+
+/* pill internals: no extra gap before the chevron, and a chevron that fits */
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div > div:first-child {
+    padding: 0 !important; margin: 0 !important; min-width: 0 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div > div:last-child {
+    width: 20px !important; min-width: 20px !important; padding: 0 !important; margin: 0 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] svg {
+    width: 16px !important; height: 16px !important;
+}
+/* weight stepper: one segmented control attached to the field */
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] button {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: var(--text-secondary) !important;
+    width: 24px !important; min-width: 24px !important;
+    height: 32px !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] button:first-of-type {
+    border-left: 1px solid var(--border) !important;
+    border-right: 1px solid var(--border) !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-testid="stNumberInput"] button:hover {
+    background: rgba(0, 214, 200, 0.16) !important;
+    color: var(--text-primary) !important;
+}
+
+/* ---- step 3: left panel is its own card, taller than the criteria card ---- */
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s3-card) {
+    gap: 19px !important;
+    align-items: stretch !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s3-card) > [data-testid="column"] > div,
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s3-card) > [data-testid="column"] > div > [data-testid="stVerticalBlock"] {
+    height: 100% !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-panel) {
+    height: auto !important;
+    margin: 75px 0 0 0 !important;
+    padding: 40px 18px 40px 18px !important;
+    background: linear-gradient(180deg, var(--card-bg) 0%, var(--card-elevated) 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-panel) > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important; height: 100% !important;
+    display: flex !important; flex-direction: column !important; justify-content: center !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-panel) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-s3-panel) {
+    display: none !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-panel) [data-testid="stImage"],
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-panel) [data-testid="stImage"] img {
+    width: 100% !important; margin: 0 auto !important;
+}
+/* pill text sits optically centred: the cap box, not the line box, is what the eye reads */
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div > div:first-child {
+    position: relative !important; top: 5px !important;
+}
+
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-panel) .dss-hero-title { margin-top: 18px !important; }
+body:has(.dss-s3-flag) [data-testid="column"]:has(.dss-s3-panel) > [data-testid="stVerticalBlock"] {
+    height: 100% !important; display: flex !important; flex-direction: column !important;
+    justify-content: center !important;
+}
+body:has(.dss-s3-flag) [data-testid="column"]:has(.dss-s3-panel) > [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlockBorderWrapper"] {
+    flex: 0 0 auto !important;
+}
+/* the row's own wrapper must stay invisible: only the panel and the card are framed */
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-card):has(.dss-s3-panel) {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+
+/* no chevron inside the pill: the mockup's pill is the word alone */
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div > div:last-child {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 20px !important; min-width: 20px !important; padding: 0 !important; margin: 0 0 0 2px !important;
+}
+body:has(.dss-s3-flag) [data-testid="stHorizontalBlock"]:has(.dss-s3-crit) [data-baseweb="select"] > div > div:first-child {
+    padding: 0 !important; margin: 0 !important; text-align: center !important;
+    position: relative !important; top: 5px !important;
+}
+
+/* ==========================================================================
+   step 4 - Decision Analysis, rebuilt to the user's mockup
+   Mockup frame: 1672 px wide, content column x 54..1618 (1564), scale to the
+   app's 1250 column = 0.7992. Every number below is a measured mockup value
+   multiplied by that scale (see the report's spec table).
+   ========================================================================== */
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) {
+    gap: 21px !important;
+    align-items: stretch !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] { padding: 0 !important; }
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] > div,
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] > div > [data-testid="stVerticalBlock"] {
+    height: 100% !important;
+}
+/* the row wrapper itself stays invisible: only the panel and the card are framed */
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-card):has(.dss-s4-panel) {
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; padding: 0 !important; margin: 0 !important;
+    max-width: none !important; width: 100% !important;
+}
+
+/* ---- left panel ---- */
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s4-panel) {
+    height: 374px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 1px solid rgba(0, 214, 200, 0.55) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(180deg, #06273A 0%, #02182F 100%) !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s4-panel) > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-panel) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-s4-panel) { display: none !important; }
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-panel) [data-testid="stImage"],
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-panel) [data-testid="stImage"] img {
+    width: auto !important; max-width: 385px !important; max-height: 253px !important;
+    margin: 0 auto !important; display: block !important;
+}
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-panel) [data-testid="stImage"] img { border-radius: 0 !important; }
+body:has(.dss-s4-flag) .dss-s4-title {
+    font-size: 20px !important; font-weight: 700 !important; line-height: 1.2 !important;
+    text-align: center !important; margin: 19px 0 0 0 !important; padding: 0 10px !important;
+    color: var(--text-primary) !important;
+}
+body:has(.dss-s4-flag) .dss-s4-sub {
+    font-size: 15px !important; line-height: 22px !important; text-align: center !important;
+    color: var(--text-secondary) !important; margin: 15px auto 0 auto !important;
+    max-width: 300px !important;
+}
+
+/* ---- right card ---- */
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s4-card) {
+    height: 374px !important;
+    padding: 13px 21px 19px 19px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: linear-gradient(180deg, var(--card-bg) 0%, #061420 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow) !important;
+}
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s4-card) > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+    height: 100% !important;
+}
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-card) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-s4-card) { display: none !important; }
+body:has(.dss-s4-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s4-card) [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+
+/* ---- the three method rows: a real radio group, drawn as the mockup's rows ---- */
+body:has(.dss-s4-flag) [data-testid="stRadio"] { margin: 0 !important; }
+body:has(.dss-s4-flag) [data-testid="stRadio"] > label { display: none !important; }
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] {
+    display: flex !important; flex-direction: column !important; gap: 0 !important;
+    width: 100% !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label {
+    display: flex !important; align-items: center !important;
+    margin: 0 !important;
+    padding: 0 20px 0 14px !important;
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid var(--divider) !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(1) { height: 110px !important; }
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(2) { height: 98px !important; margin-top: 16px !important; }
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(3) { height: 102px !important; margin-top: 14px !important; }
+/* icon tile, drawn before the text */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label::before {
+    content: "" !important;
+    order: 1;
+    flex: 0 0 86px !important;
+    width: 86px !important; height: 86px !important;
+    margin: 0 34px 0 0 !important;
+    border-radius: 10px !important;
+    background-color: rgba(0, 214, 200, 0.16) !important;
+    border: 1px solid rgba(0, 214, 200, 0.22) !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: 52px 52px !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(1)::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18'/%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3Cpath d='M3 15h18'/%3E%3C/svg%3E") !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(2)::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='5' r='2.6'/%3E%3Ccircle cx='19' cy='5' r='2.6'/%3E%3Ccircle cx='5' cy='19' r='2.6'/%3E%3Ccircle cx='19' cy='19' r='2.6'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3'/%3E%3C/svg%3E") !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(3)::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/%3E%3Cpath d='m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/%3E%3Cpath d='M7 21h10'/%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'/%3E%3C/svg%3E") !important;
+}
+/* title + description */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label > div:last-child {
+    order: 2;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label > div:last-child p {
+    font-size: 21px !important; font-weight: 700 !important; line-height: 1.2 !important;
+    margin: 0 !important; color: var(--text-primary) !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label > div:last-child::after {
+    display: block !important;
+    margin-top: 6px !important;
+    max-width: 440px !important;
+    color: var(--text-secondary) !important;
+    font-size: 15px !important;
+    line-height: 20.8px !important;
+    font-weight: 400 !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(1) > div:last-child::after {
+    content: "Use the Decision Matrix method to analyze the alternatives based on your weighted criteria.";
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(2) > div:last-child::after {
+    content: "Use the TOPSIS method to rank the alternatives based on ideal solutions.";
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:nth-of-type(3) > div:last-child::after {
+    content: "Run both Decision Matrix and TOPSIS for comprehensive analysis and comparison.";
+}
+/* the radio disc itself */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child {
+    order: 3;
+    margin: 0 0 0 auto !important;
+    flex: 0 0 28px !important;
+    width: 28px !important; height: 28px !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child > div {
+    width: 28px !important; height: 28px !important;
+    min-width: 28px !important; min-height: 28px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: 3px solid #5E7595 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) > div:first-child > div {
+    border-color: var(--primary) !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) > div:first-child > div::after {
+    content: "" !important;
+    width: 14px !important; height: 14px !important;
+    border-radius: 50% !important;
+    background: var(--primary) !important;
+}
+/* selected row: teal border and a slightly lighter fill */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {
+    background: rgba(0, 214, 200, 0.10) !important;
+    border-color: rgba(0, 214, 200, 0.55) !important;
+    box-shadow: 0 0 0 1px rgba(0, 214, 200, 0.10) inset !important;
+}
+
+/* ---- footer: the primary action carries the mockup's play mark ---- */
+[data-testid="column"]:has(.dss-run-flag):not(:has([data-testid="column"])) [data-testid="stButton"] button::after {
+    margin-left: 8px !important;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5 19 12 6 19.5Z'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5 19 12 6 19.5Z'/%3E%3C/svg%3E") !important;
+}
+
+/* column widths: 391 + 21 + 838 = 1250, measured off the mockup (490/26/1048 x 0.7992) */
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"]:has(.dss-s4-panel) {
+    flex: 0 0 391px !important;
+    width: 391px !important;
+    max-width: 391px !important;
+    min-width: 0 !important;
+}
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"]:has(.dss-s4-card) {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+}
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] > div,
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] > div > [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    height: 100% !important;
+}
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] [data-testid="stVerticalBlock"] > [data-testid="element-container"] {
+    margin: 0 !important;
+}
+/* the radio group paints nothing of its own */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+/* the disc's fill lives on the wrapper, not on the inner div */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child {
+    background: transparent !important;
+}
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) > div:first-child {
+    background: transparent !important;
+}
+body:has(.dss-s4-flag) [data-testid="stExpander"] summary > span {
+    display: block !important;
+    margin-left: 21px !important;
+}
+body:has(.dss-s4-flag) [data-testid="stExpander"] summary::before {
+    margin: 0 !important;
+}
+
+/* every vertical block inside the step-4 row packs its children with no gap:
+   the marker spans still own an (empty) element-container each */
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+}
+
+/* the step-4 marker span sits in its own element-container before the container:
+   drop that container so the panel and the card start on the same line */
+body:has(.dss-s4-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-s4-flag),
+body:has(.dss-s4-flag) .dss-s4-flag { display: none !important; }
+
+/* the radio group's own pill frame is Streamlit chrome, not the mockup's */
+body:has(.dss-s4-flag) [data-testid="stRadio"] div[role="radiogroup"] {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   صفحة 5: النتائج والتوصية
+   نفس طريقة صفحتي 3 و4: ماركر مخفي جوه كل حاوية، والقاعدة بتتمسك بأقرب
+   حاوية ليه بس (سلسلة الأبناء المباشرين) عشان ماتتمسكش بالحاويات الأب.
+   ========================================================================== */
+.dss-s5-flag, .dss-p5-card, .dss-p5-insight, .dss-p5-strip, .dss-p5-chart,
+.dss-p5-res, .dss-p5-single { display: none !important; }
+
+/* صف عنوان الصفحة */
+body:has(.dss-s5-flag) .dss-pagehead-icon { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 14px; }
+body:has(.dss-s5-flag) .dss-pagehead-title { font-size: 1.875rem; }
+body:has(.dss-s5-flag) .dss-pagehead-sub { font-size: 0.85rem; margin-top: 0.3rem; }
+body:has(.dss-s5-flag) .dss-pagehead-rule { margin: 0.9rem 0 1.15rem 0; }
+
+/* الحاويات الخمسة: كارت التوصية، بلوك السبب، الشريط، الرسم، النتائج */
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-p5-card),
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-p5-insight),
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-p5-strip),
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-p5-chart),
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-p5-res) {
+    max-width: none !important;
+    margin: 0 0 1rem 0 !important;
+    padding: 1.05rem 1.35rem 1.15rem 1.35rem !important;
+    border-radius: 16px !important;
+    background: linear-gradient(180deg, var(--card-bg) 0%, var(--bg-secondary) 100%) !important;
+}
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-chart) {
+    padding: 0.7rem 0.65rem 0.3rem 0.65rem !important;
+}
+body:has(.dss-s5-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-p5-card),
+body:has(.dss-s5-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-p5-insight),
+body:has(.dss-s5-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-p5-strip),
+body:has(.dss-s5-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-p5-chart),
+body:has(.dss-s5-flag) [data-testid="element-container"]:has(> [data-testid="stMarkdown"] .dss-p5-res) {
+    display: none !important;
+}
+
+/* العمودين: بدون حشو، فالعرض بيتوزّع بالنسب اللي في الكود */
+body:has(.dss-s5-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-p5-card) > [data-testid="column"] {
+    padding: 0 !important;
+}
+
+/* كارت التوصية */
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-card) [data-testid="stImage"] {
+    display: flex; justify-content: center; margin: 0.1rem 0 0.15rem 0;
+}
+body:has(.dss-s5-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-card) [data-testid="stImage"] img {
+    border-radius: 0 !important; max-width: 100% !important;
+}
+.dss-p5-recard { text-align: center; }
+.dss-p5-badgetag {
+    display: inline-flex; align-items: center; gap: 0.42rem;
+    padding: 0.34rem 0.9rem; border-radius: 999px;
+    background: var(--primary-soft); border: 1px solid var(--ring);
+    color: var(--primary); font-size: 0.8rem; font-weight: 600;
+}
+.dss-p5-name { margin-top: 0.7rem; font-size: 2rem; font-weight: 700; color: var(--text-primary); line-height: 1.15; }
+.dss-p5-why { margin: 0.5rem auto 0 auto; max-width: 30ch; color: var(--text-secondary); font-size: 0.86rem; line-height: 1.5; }
+.dss-p5-scorerow {
+    margin-top: 0.95rem; padding-top: 0.85rem; border-top: 1px solid var(--divider);
+    display: flex; align-items: baseline; justify-content: center; gap: 0.65rem;
+}
+.dss-p5-scorelabel { color: var(--text-secondary); font-size: 0.8rem; }
+.dss-p5-scorevalue { color: var(--primary); font-size: 1.55rem; font-weight: 700; }
+
+/* بلوك سبب التوصية (تحت الكارت) */
+.dss-p5-insightbox { display: flex; gap: 0.7rem; align-items: flex-start; }
+.dss-p5-insighticon { color: var(--warning); display: flex; flex: 0 0 auto; }
+.dss-p5-insightlabel { font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.dss-p5-insighttext { margin-top: 0.25rem; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; }
+
+/* الشريط العلوي */
+.dss-p5-striprow { display: flex; align-items: stretch; }
+.dss-p5-slot { display: flex; gap: 0.7rem; align-items: flex-start; flex: 1 1 0; min-width: 0; padding: 0.1rem 1.05rem; }
+.dss-p5-slot:first-child { padding-left: 0.1rem; }
+.dss-p5-slot + .dss-p5-slot { border-left: 1px solid var(--divider); }
+.dss-p5-sloticon { color: var(--primary); display: flex; flex: 0 0 auto; padding-top: 2px; }
+.dss-p5-slotlabel { font-size: 0.82rem; color: var(--text-secondary); }
+.dss-p5-slotvalue { margin-top: 0.3rem; font-size: 0.9rem; color: var(--text-primary); line-height: 1.4; }
+.dss-p5-agree { font-size: 1rem; font-weight: 600; }
+.dss-p5-agree.is-ok { color: var(--primary); }
+.dss-p5-agree.is-warn { color: var(--warning); }
+.dss-p5-adv { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+.dss-p5-badge {
+    display: inline-block; margin-left: 0.55rem; padding: 0.16rem 0.62rem; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 600; vertical-align: middle;
+}
+.dss-p5-badge.is-strong { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--ring); }
+.dss-p5-badge.is-mid { background: rgba(232, 185, 106, 0.14); color: var(--warning); border: 1px solid rgba(232, 185, 106, 0.32); }
+.dss-p5-badge.is-close { background: rgba(247, 141, 141, 0.14); color: var(--danger); border: 1px solid rgba(247, 141, 141, 0.32); }
+.dss-p5-rule { margin-top: 0.35rem; font-size: 0.67rem; color: var(--text-muted); line-height: 1.4; }
+
+/* النتائج التفصيلية */
+.dss-p5-reshead { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.85rem; }
+.dss-p5-resicon { color: var(--primary); display: flex; }
+.dss-p5-restitle { font-size: 1.02rem; font-weight: 600; color: var(--text-primary); }
+
+/* التبويبات على شكل حبوب زي الموك-أب */
+body:has(.dss-s5-flag) [data-testid="stTabs"] [data-baseweb="tab-list"] {
+    gap: 0.4rem !important; background: transparent !important;
+    border-bottom: none !important; padding: 0 !important; margin-bottom: 0.85rem !important;
+}
+body:has(.dss-s5-flag) [data-testid="stTabs"] [data-baseweb="tab"] {
+    height: 40px !important; padding: 0 1.15rem !important; border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.03) !important; border: 1px solid var(--divider) !important;
+    color: var(--text-secondary) !important; font-size: 0.88rem !important;
+}
+body:has(.dss-s5-flag) [data-testid="stTabs"] [aria-selected="true"] {
+    background: var(--primary-soft) !important; border-color: var(--ring) !important; color: var(--primary) !important;
+}
+body:has(.dss-s5-flag) [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+body:has(.dss-s5-flag) [data-testid="stTabs"] [data-baseweb="tab-border"] { display: none !important; }
+
+/* الجداول */
+.dss-p5-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0 0 0.9rem 0; }
+.dss-p5-table th {
+    padding: 0.62rem 0.9rem; color: var(--text-secondary); font-weight: 600;
+    background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid var(--divider); text-align: left;
+}
+.dss-p5-table td { padding: 0.56rem 0.9rem; color: var(--text-primary); border-bottom: 1px solid var(--divider); }
+.dss-p5-table th:not(:first-child), .dss-p5-table td:not(:first-child) { text-align: center; }
+.dss-p5-table td.num { font-variant-numeric: tabular-nums; }
+.dss-p5-table tbody tr:last-child td { border-bottom: none; }
+.dss-p5-stephead { margin: 0.5rem 0 0.35rem 0; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.dss-p5-steplabel {
+    margin: 0.8rem 0 0.4rem 0; font-size: 0.76rem; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--text-muted);
+}
+
+/* اسم الجهة في سطر عنوان صفحة 5 */
+.dss-p5-co {
+    margin-left: 0.85rem; padding-left: 0.85rem; border-left: 1px solid var(--divider);
+    font-size: 1rem; font-weight: 500; color: var(--text-secondary); vertical-align: middle;
+}
+
+/* ---- صفحة 5: العمود الشمال بيمتد مع طول العمود اليمين، والمحتوى بيتوزّع عليه ---- */
+body:has(.dss-s5-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-p5-card) {
+    align-items: stretch !important;
+}
+body:has(.dss-s5-flag) [data-testid="column"]:has(.dss-p5-card) {
+    display: flex !important; flex-direction: column !important;
+}
+body:has(.dss-s5-flag) [data-testid="column"]:has(.dss-p5-card) > [data-testid="stVerticalBlock"] {
+    display: flex !important; flex-direction: column !important;
+    flex: 1 1 auto !important; height: auto !important;
+}
+body:has(.dss-s5-flag) [data-testid="column"]:has(.dss-p5-card) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-card) {
+    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important;
+}
+body:has(.dss-s5-flag) [data-testid="column"]:has(.dss-p5-card) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-card) > div {
+    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important;
+}
+body:has(.dss-s5-flag) [data-testid="column"]:has(.dss-p5-card) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-card) > div > [data-testid="stVerticalBlock"] {
+    height: 100% !important; display: flex !important; flex-direction: column !important;
+    justify-content: space-evenly !important; gap: 0.55rem !important;
+}
+/* كارت السبب ملزوق في آخر العمود */
+body:has(.dss-s5-flag) [data-testid="column"]:has(.dss-p5-card) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-p5-insight) {
+    margin-top: auto !important;
+}
+
+/* شيب الرتبة في جداول النتائج */
+.dss-p5-rank {
+    display: inline-block; min-width: 1.85rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+    background: var(--primary-soft); border: 1px solid var(--ring); color: var(--primary);
+    font-weight: 600; font-size: 0.8rem; line-height: 1.4;
+}
+
+/* ==========================================================================
+   footer: the fixed row must fit its own content
+   --------------------------------------------------------------------------
+   The row is fixed at bottom:0 with a 56px height, but its columns are 56px on
+   step 2, 72px on step 3 and 104px on step 4 (that column carries the arrow
+   marker, the run marker and the button). align-items:center made the extra
+   height spill BELOW the row's bottom edge, which is the viewport bottom, and
+   a fixed row is out of the document flow, so the page has nothing to scroll
+   to and the buttons can never be reached. Growing the row to its content
+   keeps every button inside the viewport at any window height.
+   ========================================================================== */
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer):not(:has([data-testid="stHorizontalBlock"])),
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right):not(:has([data-testid="stHorizontalBlock"])),
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 56px !important;
+    /* the taller transparent row must not swallow clicks on the content behind it */
+    pointer-events: none !important;
+}
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer) [data-testid="stButton"],
+body:has(.dss-s2-flag) [data-testid="stHorizontalBlock"]:has(.dss-s2-footer-right) [data-testid="stButton"],
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"],
+[data-testid="stHorizontalBlock"]:has(.dss-footer-flag):not(:has([data-testid="stHorizontalBlock"])) [data-testid="stButton"] button {
+    pointer-events: auto !important;
+}
+
+/* ==========================================================================
+   narrow windows: the two-card layout must stay side by side
+   --------------------------------------------------------------------------
+   The row wraps (flex-wrap comes from Streamlit's own stylesheet) because the
+   illustration is pinned at 431px with a 391px column, so below ~1280 the
+   right card drops under the picture. Only below 1366 does anything change:
+   at 1366 and wider the row never wraps and the image is 431px as before.
+   ========================================================================== */
+@media (max-width: 1365px) {
+    [data-testid="stHorizontalBlock"]:has(.dss-hero-flag):not(:has([data-testid="stHorizontalBlock"])) {
+        flex-wrap: nowrap !important;
+    }
+    [data-testid="stHorizontalBlock"]:has(.dss-hero-flag) > [data-testid="column"] {
+        min-width: 0 !important;
+    }
+    [data-testid="column"]:has(.dss-hero-flag) [data-testid="stImage"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: 0 1 auto !important;
+        margin-left: 0 !important;
+    }
+    [data-testid="column"]:has(.dss-hero-flag) [data-testid="stImage"] img {
+        width: 100% !important;
+        max-width: 431px !important;
+        height: auto !important;
+    }
+}
+
+/* ==========================================================================
+   step 4: the method card must never drop under the illustration
+   --------------------------------------------------------------------------
+   The same step laid out two ways depending on how it was reached. The row is
+   a wrapping flex row (flex-wrap comes from Streamlit's own stylesheet). The
+   card column carries Streamlit's own measured pixel widths on its children:
+   796px when the step was reached through the step bar (inside the 838px
+   column), but 1208px when it was reached by pressing Continue, because that
+   first render measured the full row width. 1208px does not fit in the 838px
+   the column should get, so the line breaks and the card lands under the
+   picture, and it stays there. Nowrap removes the possibility of that break,
+   and pinning the inner widths to the column removes the stale measurement.
+   Neither changes anything at the geometry that was approved: there the row
+   never wraps and every inner width already equals 100% of its column.
+   ========================================================================== */
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) {
+    flex-wrap: nowrap !important;
+}
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) > [data-testid="column"] {
+    min-width: 0 !important;
+}
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) [data-testid="stVerticalBlock"],
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) [data-testid="element-container"],
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) [data-testid="stMarkdown"],
+body:has(.dss-s4-flag) [data-testid="stHorizontalBlock"]:has(> [data-testid="column"] .dss-s4-card) [data-testid="stRadio"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+
+/* ==========================================================================
+   step 3: the art card matches the criteria card and the scale fills it
+   --------------------------------------------------------------------------
+   The art card was height:auto with a 75px top margin, so it came out 435px
+   tall beside a 578px criteria card and the drawing sat in the middle of a
+   short box. It now takes the row's full height with no offset, so the two
+   cards line up top and bottom the way the mockup does.
+   The PNG is 531x466 and the drawn scale is 367x435 of that canvas, 69% of
+   its width, so at 100% of the card it looked small inside its own glow. It
+   is drawn at 118% of the card's inner width, which puts the scale at about
+   81% of the card and lets the halo run to the card edge, clipped by the
+   card's own overflow. 118% of 315px is 372 CSS px, still under the 531px
+   the file actually has, so nothing is upscaled.
+   ========================================================================== */
+body:has(.dss-s3-flag) [data-testid="column"]:has(.dss-s3-panel) > [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlockBorderWrapper"] {
+    height: 100% !important;
+    flex: 1 1 auto !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="element-container"] .dss-s3-panel) {
+    margin: 0 !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+}
+body:has(.dss-s3-flag) [data-testid="stVerticalBlockBorderWrapper"]:has(.dss-s3-panel) [data-testid="stImage"] {
+    width: 118% !important;
+    margin: 0 0 0 -9% !important;
+}
+
+/* The bordered card is the wrapper inside the column's own wrapper. Without a
+   definite height on that middle div the card keeps its content height and
+   ends up 99px short of the criteria card beside it. */
+body:has(.dss-s3-flag) [data-testid="column"]:has(.dss-s3-panel) > [data-testid="stVerticalBlockBorderWrapper"] > div {
+    height: 100% !important;
+}

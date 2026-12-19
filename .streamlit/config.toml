@@ -1,0 +1,11 @@
+# Base theme for the DSS app. It matches the default (dark) palette at the top
+# of assets/dss_theme.css: the app opens dark, and the header toggle swaps the
+# CSS variables to the light palette at runtime.
+
+[theme]
+base = "dark"
+primaryColor = "#00D6C8"
+backgroundColor = "#050E1B"
+secondaryBackgroundColor = "#071827"
+textColor = "#F4F7FB"
+font = "sans serif"
